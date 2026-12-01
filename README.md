@@ -1,6 +1,6 @@
 # dsh-wallpaper-bg
 
-> v0.6.0 · MIT License
+> v0.6.1 · MIT License
 
 [![npm version](https://img.shields.io/npm/v/dsh-wallpaper-bg?label=npm&color=cb3837)](https://www.npmjs.com/package/dsh-wallpaper-bg)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-wallpaper-bg?label=downloads)](https://www.npmjs.com/package/dsh-wallpaper-bg)
@@ -77,7 +77,7 @@ dsh plugin --profile desktop add dsh-wallpaper-engine-api  # 桌面端（或在 
 
 ```bash
 dsh plugin --profile web add dsh-wallpaper-bg@latest    # 升到最新发布版
-dsh plugin --profile web add dsh-wallpaper-bg@0.6.0     # 或锁定某个具体版本
+dsh plugin --profile web add dsh-wallpaper-bg@0.6.1     # 或锁定某个具体版本
 ```
 
 > pnpm 11 只安装「发布满一天」的版本（默认 24 小时 `minimumReleaseAge`），刚发布的版本约一天内只会解析到上一个版本；写死版本号即可立刻装上。
@@ -122,6 +122,7 @@ http://127.0.0.1:19387/dsh-wallpaper-bg/health    # 桌面端 0.2.0-rc.2 及更�
 | 症状 → 原因 → 动作 | [docs/troubleshooting.md](docs/troubleshooting.md) |
 | 双半结构与路由原理 | [docs/architecture.md](docs/architecture.md) |
 | 发布流程（scripts/release.ps1）与 CI 工作流 | [docs/releasing.md](docs/releasing.md) |
+| 那次侧栏「折叠线」为什么返工了 8 轮（复盘） | [docs/retro-2026-12-01-settings-sidebar-fold.md](docs/retro-2026-12-01-settings-sidebar-fold.md) |
 
 原理一句话：本包是 DSH **静态双半插件**，作为 profile 补丁层（bundle）组合进 host 平面——`lib/host.js` 注册同源路由（`/dsh-wallpaper-bg/asset`、`/dsh-wallpaper-bg/we`、`/dsh-wallpaper-bg/health`，并会自动发现 `dsh-wallpaper-engine-api` 插件的实际端口），`lib/client.js` 是手写的单文件浏览器 bundle，注入背景层与「壁纸」设置选项卡，`cordis.patch.yml` 把插件行插入 profile 组合，随 DSH 启动即生效。详见 [架构说明](docs/architecture.md)。
 
