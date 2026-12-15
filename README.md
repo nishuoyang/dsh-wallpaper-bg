@@ -1,6 +1,6 @@
 # dsh-wallpaper-bg
 
-> v0.6.1 · MIT License
+> v0.7.0 · MIT License
 
 [![npm version](https://img.shields.io/npm/v/dsh-wallpaper-bg?label=npm&color=cb3837)](https://www.npmjs.com/package/dsh-wallpaper-bg)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-wallpaper-bg?label=downloads)](https://www.npmjs.com/package/dsh-wallpaper-bg)
@@ -22,11 +22,13 @@
 - **三种壁纸来源**：内置 10 张 Unsplash 高清图（网格缩略图与 1920w 背景都随包内置，离线可用），即装即用；自定义上传（本地图片 / 视频，存入 IndexedDB，视频自动生成首帧缩略图）；以及只读接入本机 **Wallpaper Engine** 已安装壁纸（装配套插件 [`dsh-wallpaper-engine-api`](https://github.com/nishuoyang/dsh-wallpaper-engine-api#readme) 后自动发现端口），按 Steam 真实订阅清单过滤。
 - **播放队列**：自定义上传与 WE 壁纸库各有独立队列，拖入壁纸循环播放，每张停留 1–10 分钟；支持拖拽排序、点选跳播、× 移除、清空，队列内容持久化到 localStorage，队列吸顶在页签顶部。
 - **四种渲染**：静态图片（cover 铺满）、视频（`<video object-fit: cover>`，GPU 合成缩放）、场景（WE 自带的工坊预览图 `preview.gif` / `preview.jpg`）、网页（iframe 原生渲染 `index.html`）。
+- **左侧栏「壁纸」页面**：DSH 左侧栏「新会话」下方的页面入口区新增「壁纸」入口，点开就是完整的壁纸设置页（来源页签 + 壁纸网格 + 固定常驻的外观侧栏），与「设置 → 壁纸」选项卡共用同一块面板和同一份配置，改任何一处另一处即时同步；主区域里整页滚动，浏览长网格时外观侧栏吸顶固定（和播放队列一样），没有收起 / 展开（分隔线仍可拖动调整宽度），窄窗口自动上下堆叠并取消吸顶；设置弹窗里的收起 / 展开保持原样。
 - **四项调节**：浅色雾层 / 深色遮罩（随 DSH 主题自动切换）、背景模糊度（0–20px）、背景亮度（50–150%）、安全放大（0–10%，裁掉边缘黑边）。
 - **统一主题配色（蓝粉 / 紫青 / 琥珀）**：蔚蓝 + 玫粉，或暮紫 + 青绿；覆盖主题色、半透明表面、按钮、文字、链接、渐变滑杆、侧栏 logo、渐变滚动条、用户气泡；`dsh web` 与桌面端共用同一套令牌，桌面标题栏同步。设置 → **通用设置 → 外观 → 主题配色**可随时切回「经典」黑白主色，选择会持久化。
 - **原生背景开关**：设置 →「壁纸」面板的「外观」组一键清除雾层 / 遮罩与页面表面的半透明覆盖，露出完整壁纸，输入框和弹窗保持可读底色；关闭后恢复原数值。同一组里还能打开「在标题区显示快捷开关」，把胶囊开关放回聊天标题区（默认关闭）。
 - **同步桌面壁纸**：只读跟随当前桌面壁纸（30 秒轮询，切回 DSH 页签立即跟随），按类型渲染；多显示器自动判定并可在状态行手动指定。不修改桌面、不采样桌面画面。
 - **检查更新**：设置 → 壁纸面板底部一键查询 npm 上的 `latest` 版本（10 分钟缓存，官方源超时退国内镜像）；只比版本号，不下载、不安装、不改 profile，有新版时给发布说明链接。
+- **给仓库点个 Star**：外观卡片底部有「如果觉得插件有用，欢迎给仓库点个 Star」按钮，点击在新标签页打开 [GitHub 仓库](https://github.com/nishuoyang/dsh-wallpaper-bg)；左侧栏壁纸页面与设置弹窗里的外观卡片都会显示。
 - **无黑屏切换 + 下一张预热**：换壁纸采用双层交叉淡入淡出（约 0.42 秒），切换全程有画面；队列播放时会提前把下一张拉好，到点几乎立刻开始叠化。
 - **零本地渲染、零缓存文件**：不解析 `scene.pkg`、不渲染场景帧、不烘焙视频、不采样桌面画面，不建 `~/.dsh-wallpaper-bg`、不落帧文件、不产 MP4。
 
@@ -44,7 +46,7 @@
 
 1. 打开**设置 → 插件**，在安装框里输入包名 `dsh-wallpaper-bg`；
 2. 确认安装，按应用提示**重启桌面端**（或重载窗口）；
-3. 打开**设置 → 壁纸**，挑一张壁纸即可。
+3. 打开**设置 → 壁纸**（或直接点左侧栏的**壁纸**入口），挑一张壁纸即可。
 
 已把桌面端提供的 `dsh` 命令装进 PATH 时，等价命令是：
 
@@ -77,7 +79,7 @@ dsh plugin --profile desktop add dsh-wallpaper-engine-api  # 桌面端（或在 
 
 ```bash
 dsh plugin --profile web add dsh-wallpaper-bg@latest    # 升到最新发布版
-dsh plugin --profile web add dsh-wallpaper-bg@0.6.1     # 或锁定某个具体版本
+dsh plugin --profile web add dsh-wallpaper-bg@0.7.0     # 或锁定某个具体版本
 ```
 
 > pnpm 11 只安装「发布满一天」的版本（默认 24 小时 `minimumReleaseAge`），刚发布的版本约一天内只会解析到上一个版本；写死版本号即可立刻装上。
@@ -97,7 +99,7 @@ dsh plugin --profile web add dsh-wallpaper-engine-api
 dsh web
 ```
 
-1. 打开**设置 → 壁纸**。
+1. 打开**设置 → 壁纸**，或点左侧栏「新会话」下方的**壁纸**入口。
 2. 选来源页签（内置壁纸 / 自定义上传 / WE 壁纸库），点选某张壁纸才应用背景——切换页签只换面板视图，不动背景。
 3. 把壁纸拖进队列即可循环播放；滑杆调节雾层 / 遮罩、模糊度（0–20px）、亮度（50–150%）与安全放大（0–10%）。
 4. 可选：打开**同步桌面壁纸**只读跟随桌面壁纸，或用同一面板「外观」组里的**原生背景**开关让壁纸完整透出。
@@ -124,7 +126,7 @@ http://127.0.0.1:19387/dsh-wallpaper-bg/health    # 桌面端 0.2.0-rc.2 及更�
 | 发布流程（scripts/release.ps1）与 CI 工作流 | [docs/releasing.md](docs/releasing.md) |
 | 那次侧栏「折叠线」为什么返工了 8 轮（复盘） | [docs/retro-2026-12-01-settings-sidebar-fold.md](docs/retro-2026-12-01-settings-sidebar-fold.md) |
 
-原理一句话：本包是 DSH **静态双半插件**，作为 profile 补丁层（bundle）组合进 host 平面——`lib/host.js` 注册同源路由（`/dsh-wallpaper-bg/asset`、`/dsh-wallpaper-bg/we`、`/dsh-wallpaper-bg/health`，并会自动发现 `dsh-wallpaper-engine-api` 插件的实际端口），`lib/client.js` 是手写的单文件浏览器 bundle，注入背景层与「壁纸」设置选项卡，`cordis.patch.yml` 把插件行插入 profile 组合，随 DSH 启动即生效。详见 [架构说明](docs/architecture.md)。
+原理一句话：本包是 DSH **静态双半插件**，作为 profile 补丁层（bundle）组合进 host 平面——`lib/host.js` 注册同源路由（`/dsh-wallpaper-bg/asset`、`/dsh-wallpaper-bg/we`、`/dsh-wallpaper-bg/health`，并会自动发现 `dsh-wallpaper-engine-api` 插件的实际端口），`lib/client.js` 是手写的单文件浏览器 bundle，注入背景层、注册「壁纸」设置选项卡与左侧栏「壁纸」页面，`cordis.patch.yml` 把插件行插入 profile 组合，随 DSH 启动即生效。详见 [架构说明](docs/architecture.md)。
 
 ## 开源
 

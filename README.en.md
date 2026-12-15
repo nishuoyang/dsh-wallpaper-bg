@@ -1,6 +1,6 @@
 # dsh-wallpaper-bg
 
-> v0.6.1 · MIT License
+> v0.7.0 · MIT License
 
 [![npm version](https://img.shields.io/npm/v/dsh-wallpaper-bg?label=npm&color=cb3837)](https://www.npmjs.com/package/dsh-wallpaper-bg)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-wallpaper-bg?label=downloads)](https://www.npmjs.com/package/dsh-wallpaper-bg)
@@ -22,11 +22,13 @@ A static two-half plugin that puts an **independent animated wallpaper layer** u
 - **Three wallpaper sources**: 10 built-in high-res Unsplash images (grid thumbnails and 1920w backgrounds ship with the package, so they work offline); custom uploads (images / videos, stored in IndexedDB); and read-only access to your locally installed **Wallpaper Engine** library (the companion [`dsh-wallpaper-engine-api`](https://github.com/nishuoyang/dsh-wallpaper-engine-api#readme) plugin serves the API and the main plugin discovers its port), filtered by the real Steam subscription list.
 - **Playback queue** per source: drag wallpapers into the queue and loop-play them at 1–10 minutes per item, with drag-to-reorder, click-to-jump and localStorage persistence. The queue is sticky at the top of its tab.
 - **Four render modes**: static images (cover-fit), videos (`<video object-fit: cover>`, GPU compositing), scene wallpapers (WE's own workshop preview `preview.gif` / `preview.jpg`), and web wallpapers (native iframe rendering of `index.html`).
+- **Wallpaper page in the sidebar**: a 壁纸 entry in the sidebar's panel list (under New Session) opens the full wallpaper page in the main area — source tabs, wallpaper grid and an always-visible Appearance column. It shares the same panel and configuration as the Settings → Wallpaper tab, so edits in either place show up immediately in the other; the page scrolls as a normal main panel, the Appearance column sticks while scrolling a long grid (like the playback queue), and the page has no collapse / expand controls (the divider still drags to resize); narrow layouts stack the two columns without sticking. The Settings tab keeps its original collapse / expand behavior.
 - **Four adjustments**: light fog / dark overlay (auto-switching with the DSH theme), background blur (0–20px), background brightness (50–150%), safe zoom (0–10% to crop edge letterboxing).
 - **Unified theme palettes (azure × rose, violet × teal or amber × rose)** across theme colors, translucent surfaces, buttons, text, links, gradient sliders, the sidebar logo, gradient scrollbars and user bubbles — shared by `dsh web` and the desktop app, including the title bar. Switch back to the original monochrome look under Settings → **General → Appearance → Theme palette** ("Classic"); the choice persists.
 - **Native background switch** in Settings → Wallpaper → Appearance: clears the fog / overlay and the translucent page surfaces in one click, while the composer and dialogs keep their readable surfaces. The same group has an opt-in **header quick toggle** that puts the switch back in the conversation header (off by default).
 - **Sync desktop wallpaper**: read-only follow of the current desktop wallpaper (30 s polling, immediate on tab focus), rendered by type, with automatic multi-monitor resolution and a monitor picker. It never changes your desktop wallpaper and never samples the screen.
 - **Check for updates**: a button at the bottom of Settings → Wallpaper queries npm for the `latest` version (10-minute cache, falls back to a mirror when the official registry times out). It only compares version numbers — no download, install, or profile change — and links to the release notes when a newer version exists.
+- **Star the repo**: an "如果觉得插件有用，欢迎给仓库点个 Star" button at the bottom of the Appearance card opens the [GitHub repository](https://github.com/nishuoyang/dsh-wallpaper-bg) in a new tab; the shared card shows it in both the wallpaper page and Settings.
 - **Black-flash-free switching** with next-item warm-up: wallpaper changes cross-fade two stacked layers over ~0.42 s, and the next queue item is preloaded while the current one plays.
 - **Zero local rendering, zero cache files**: no `scene.pkg` parsing, no frame files, no MP4s, no screen sampling, no `~/.dsh-wallpaper-bg` folder.
 
@@ -44,7 +46,7 @@ Full option-by-option reference: [Configuration](docs/configuration.md).
 
 1. Open **Settings → Plugins** (设置 → 插件) and type `dsh-wallpaper-bg` into the install box;
 2. Confirm, and restart the app (or reload the window) when it asks;
-3. Open **Settings → Wallpaper** (设置 → 壁纸) and pick a wallpaper.
+3. Open **Settings → Wallpaper** (设置 → 壁纸) or click the **壁纸** entry in the sidebar, then pick a wallpaper.
 
 With the app's optional `dsh` command on PATH, the equivalent is:
 
@@ -77,7 +79,7 @@ It serves a read-only WE API on `127.0.0.1:8088` and follows the DSH lifecycle; 
 
 ```bash
 dsh plugin --profile web add dsh-wallpaper-bg@latest    # move to the newest release
-dsh plugin --profile web add dsh-wallpaper-bg@0.6.1     # or pin an exact version
+dsh plugin --profile web add dsh-wallpaper-bg@0.7.0     # or pin an exact version
 ```
 
 > pnpm 11 installs a release only after it is a day old (24 h `minimumReleaseAge`), so a just-published version resolves to the previous one for roughly a day. Name the exact version to take it immediately.
@@ -97,7 +99,7 @@ dsh plugin --profile web add dsh-wallpaper-engine-api
 dsh web
 ```
 
-1. Open **Settings → Wallpaper** (设置 → 壁纸).
+1. Open **Settings → Wallpaper** (设置 → 壁纸), or click the **壁纸** entry under New Session in the sidebar.
 2. Pick a source tab — 内置壁纸 / 自定义上传 / WE 壁纸库 — and click a wallpaper to apply it; the background only changes on an explicit selection.
 3. Drag wallpapers into the queue to loop-play them, and use the sliders for fog / overlay, blur (0–20px), brightness (50–150%) and safe zoom (0–10%).
 4. (Optional) Toggle **同步桌面壁纸** to read-only follow the desktop wallpaper, or flip **Native background** in the same panel to reveal the wallpaper completely.
@@ -124,7 +126,7 @@ http://127.0.0.1:19387/dsh-wallpaper-bg/health    # desktop app 0.2.0-rc.2 and e
 | How the two halves work | [docs/architecture.md](docs/architecture.md) |
 | Releasing (`scripts/release.ps1`) and CI workflows | [docs/releasing.md](docs/releasing.md) |
 
-How it works, in one line: a DSH **static two-half plugin** — `lib/host.js` registers same-origin routes (`/dsh-wallpaper-bg/asset`, `/dsh-wallpaper-bg/we`, `/dsh-wallpaper-bg/health`, and auto-discovers the `dsh-wallpaper-engine-api` plugin's actual port), `lib/client.js` is a hand-written single-file browser bundle that injects the background layer and the 壁纸 settings tab, and `cordis.patch.yml` inserts the plugin row into the profile composition's host plane. Detail: [Architecture](docs/architecture.md).
+How it works, in one line: a DSH **static two-half plugin** — `lib/host.js` registers same-origin routes (`/dsh-wallpaper-bg/asset`, `/dsh-wallpaper-bg/we`, `/dsh-wallpaper-bg/health`, and auto-discovers the `dsh-wallpaper-engine-api` plugin's actual port), `lib/client.js` is a hand-written single-file browser bundle that injects the background layer, registers the 壁纸 settings tab and the sidebar's 壁纸 page, and `cordis.patch.yml` inserts the plugin row into the profile composition's host plane. Detail: [Architecture](docs/architecture.md).
 
 ## License
 

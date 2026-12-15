@@ -3,6 +3,7 @@
 > 适用版本：dsh-wallpaper-bg 0.5.19（配套插件 dsh-wallpaper-engine-api 0.1.1）。本页说明本包的双半结构、组合方式与运行时的加载 / 刷新规则。
 
 - [双半结构](#双半结构)
+- [左侧栏「壁纸」页面（0.7.0 起）](#左侧栏壁纸页面070-起)
 - [零构建与 CLI](#零构建与-cli)
 - [运行时加载规则](#运行时加载规则)
 - [桌面端窗口镶嵌（0.2.1 起）](#桌面端窗口镶嵌021-起)
@@ -15,7 +16,7 @@
 | 半边 | 文件 | 职责 |
 | --- | --- | --- |
 | 宿主半（Node） | `lib/host.js` | 注册同源路由：`/dsh-wallpaper-bg/builtin`（随包内置的 10 张 400w WebP 网格缩略图 + 10 张 1920w WebP 背景，固定命名白名单）、`/dsh-wallpaper-bg/asset`（本地文件流式代理，支持 Range）、`/dsh-wallpaper-bg/we`（WE API 只读代理，带缓存，透传 `previewFile` / `previewSize`，`action=current` 时透传「跟随显示器」的 `monitor` 并计入缓存键；不传 base 时先向同源 `/dsh-wallpaper-engine-api/status` 发现配套插件的实际端口）、`/dsh-wallpaper-bg/health`（含 `monitorForward` / `discoverWeApi` 能力标记）、`/dsh-wallpaper-bg/update`（向 npm 查 `latest` 版本号，只读、不下载，10 分钟缓存，官方源超时退国内镜像） |
-| 浏览器半 | `lib/client.js` | 单文件 client bundle（`window.__ModuleLoader__` 工厂形式），注入背景层与遮罩、注册设置面板「壁纸」选项卡；「同步桌面壁纸」只读跟随桌面壁纸，再按类型走普通渲染路径（场景 → 工坊预览图） |
+| 浏览器半 | `lib/client.js` | 单文件 client bundle（`window.__ModuleLoader__` 工厂形式），注入背景层与遮罩、注册设置面板「壁纸」选项卡与左侧栏「壁纸」独立页面（两者共用同一块 `WallpaperPanel`）；「同步桌面壁纸」只读跟随桌面壁纸，再按类型走普通渲染路径（场景 → 工坊预览图） |
 | 组合层 | `cordis.patch.yml` | `dsh.bundle` 补丁：把插件行插入 profile 组合的 host 平面，**随 DSH 启动即生效**（`dsh web` 与桌面端都一样），首次加载页面就带背景 |
 | 可选配套插件 | `dsh-wallpaper-engine-api`（[独立仓库](https://github.com/nishuoyang/dsh-wallpaper-engine-api)） | 独立 npm 包 / profile bundle：在 DSH 宿主进程内监听 `127.0.0.1:8088`（可配置）提供只读 WE API，并注册同源状态路由供本包发现 |
 
@@ -24,6 +25,19 @@
 宿主半只在宿主的 `webServer` 服务存在时才注册路由——所以装进 `headless` / `tui` 这类没有 Web 界面的 profile 也无害（插件静默不生效，profile 照常启动）。
 
 安装后，`profiles/<name>/package.json` 的 `dsh.profile.bundles` 里会出现 `dsh-wallpaper-bg`——这一项由 DSH 安装时自己回填，`dsh-wallpaper-bg status` 会检查它。
+
+## 左侧栏「壁纸」页面（0.7.0 起）
+
+浏览器半除了 `settings.section` 里的「壁纸」选项卡，还注册了两个配对的 slot：
+
+- `sidebar.panellist`：左侧栏「新会话」下方的页面入口区，`id: 'wallpaper'`、`order: 20`（排在宿主内置的「插件」order 0、「定时任务」order 10 之后），标签「壁纸」，组件只返回一个按 Wallpaper Engine 2.0 标志造型简化的单色 SVG（两片圆角卡片 + 齿轮中孔，跟随 `currentColor`，上层卡片同色半透明；不套 wrapper）。入口收起侧栏时仍以图标显示，点击由宿主调 `layout.selectPanel(id)` 切到主区域。
+- `main`：keyed slot，`key: 'wallpaper'`，渲染 `WallpaperPage`。页面外壳 `.wbg-page` 负责整页滚动与标题（留白对齐宿主的插件 / 定时任务页，macOS 顶部让出 `--dsh-frame-top-clearance`），内部就是同一块 `WallpaperPanel`。
+
+面板通过 `props.mode` 区分运行环境：设置弹窗里是 `mode: 'dialog'`，侧栏页面里是 `mode: 'page'`。只有 dialog 模式才会做弹窗加宽（`anchorDialogLeft()`）和弹窗对比度标记（`data-wbg-settings`），页面模式里折叠线只改页内分栏宽度、不提供收起 / 展开，不动窗口或页面尺寸；`settingsDialogNode()` 也只从 `[role="dialog"]` 里找 `.wbg-panel`，避免误伤主页面里的同一块面板。两处共用模块级状态与 `dsh-wallpaper-bg:settings:v1`，所以壁纸 / 外观改动实时同步。主面板选中态由宿主保存在内存里，刷新后照默认回到会话页，与其他一级页面一致。
+
+独立页面里外观侧栏还加了 `position: sticky`（`top: 16px`，与播放队列的吸顶同一手法）：浏览长壁纸网格时它保持不动。卡片用 `max-height: calc(100vh - var(--dsh-frame-top-clearance, 0px) - 32px)` 限高并在内部滚动，矮窗口下「恢复默认 / 检查更新」仍然滚得到；容器查询窄于 720px 退回堆叠时取消吸顶与限高。这些规则全部挂在 `.wbg-page` 下，设置弹窗里的「壁纸」页保持原来的不吸顶行为。
+
+独立页面里的外观侧栏固定常驻：页面模式强制 `sideOpen` 为 true，不渲染设置弹窗里的「收起」链接和工具栏开关，分隔线双击不再折叠（拖动调整宽度与左右键仍然可用）；持久化的 `sideOpen` 只在 dialog 模式生效。
 
 ## 零构建与 CLI
 
@@ -69,7 +83,7 @@
 | 路径 | 说明 |
 | --- | --- |
 | `lib/host.js` | 宿主半：同源路由 |
-| `lib/client.js` | 浏览器半：单文件 bundle（背景层 + 设置选项卡） |
+| `lib/client.js` | 浏览器半：单文件 bundle（背景层 + 设置选项卡 + 左侧栏「壁纸」页面） |
 | `bin/` | `dsh-wallpaper-bg` CLI（`install` / `status` / `uninstall`） |
 | `cordis.patch.yml` | `dsh.bundle` 补丁，插入 profile 组合 |
 | `install-local.ps1` | 本地 checkout 链接安装 |

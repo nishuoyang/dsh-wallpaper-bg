@@ -4,6 +4,16 @@
 
 > 发版时把下面的 `## [未发布]` 改成 `## [x.y.z] - YYYY-MM-DD`（`scripts/release.ps1` 要求存在对应版本条目）。
 
+## [0.7.0] - 2026-12-15
+
+### 新增
+
+- **左侧栏新增「壁纸」独立页面**（`lib/client.js`）：在 DSH 左侧栏「新会话」下方的页面入口区注册「壁纸」入口（`sidebar.panellist`，order 20，排在「插件」「定时任务」之后），点击后主区域显示完整壁纸页（`main` slot，key 与入口 id 同为 `wallpaper`）；图标按 Wallpaper Engine 2.0 官方标志的造型（两片圆角卡片 + 齿轮中孔）做成跟随 `currentColor` 的单色版，上层卡片用同色半透明叠出层次。设置弹窗里的「壁纸」选项卡保留，两处共用同一块 `WallpaperPanel`、同一份状态与 `dsh-wallpaper-bg:settings:v1`，切换 / 调节实时同步。
+- **弹窗专有行为与主页面隔离**（`lib/client.js`）：`WallpaperPanel` 新增 `mode: 'dialog' | 'page'`，弹窗加宽（`anchorDialogLeft()`）与 `data-wbg-settings` 对比度标记只在 dialog 模式生效；页面模式里折叠线只调整页内两栏宽度，不改变窗口或页面尺寸。`settingsDialogNode()` 只在 `[role="dialog"]` 内查找 `.wbg-panel`，避免把主页面面板误当弹窗。页面外壳 `.wbg-page` 负责整页滚动、标题与桌面端顶部安全区，窄于 720px 时沿用容器查询自动上下堆叠。
+- **独立页面的外观侧栏吸顶固定**（`lib/client.js`）：主页面里的外观侧栏改为 `position: sticky`（`top: 16px`，与播放队列同一手法），上下滚动长壁纸网格时位置不变；卡片按可视区限高（`calc(100vh - var(--dsh-frame-top-clearance, 0px) - 32px)`）并在内部滚动，矮窗口下「恢复默认 / 检查更新」仍可滚到。规则只挂在 `.wbg-page` 下，设置弹窗里的「壁纸」页保持原来的不吸顶行为；容器查询窄于 720px 退回堆叠时取消吸顶与限高。
+- **独立页面去掉外观侧栏的收起 / 展开**（`lib/client.js`）：页面模式强制显示外观侧栏，不渲染工具栏开关和「收起」链接，双击分隔线不再折叠，持久化的 `sideOpen` 只在设置弹窗里生效；分隔线仍可拖动（或聚焦后按左右键）调整宽度。设置弹窗里的收起 / 展开保持原样。
+- **外观卡片底部新增给仓库点 Star 的按钮**（`lib/client.js`）：整行按钮式链接「如果觉得插件有用，欢迎给仓库点个 Star」，在新标签页打开 [GitHub 仓库](https://github.com/nishuoyang/dsh-wallpaper-bg)（`noopener noreferrer`）；跟随主题配色，左侧栏壁纸页面与设置弹窗共用同一张外观卡片，两处都会显示。
+
 ## [0.6.1] - 2026-12-01
 
 ### 改进
