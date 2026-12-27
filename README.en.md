@@ -1,6 +1,6 @@
 # dsh-wallpaper-bg
 
-> v0.7.0 · MIT License
+> v0.8.0 · MIT License
 
 [![npm version](https://img.shields.io/npm/v/dsh-wallpaper-bg?label=npm&color=cb3837)](https://www.npmjs.com/package/dsh-wallpaper-bg)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-wallpaper-bg?label=downloads)](https://www.npmjs.com/package/dsh-wallpaper-bg)
@@ -24,11 +24,12 @@ A static two-half plugin that puts an **independent animated wallpaper layer** u
 - **Four render modes**: static images (cover-fit), videos (`<video object-fit: cover>`, GPU compositing), scene wallpapers (WE's own workshop preview `preview.gif` / `preview.jpg`), and web wallpapers (native iframe rendering of `index.html`).
 - **Wallpaper page in the sidebar**: a 壁纸 entry in the sidebar's panel list (under New Session) opens the full wallpaper page in the main area — source tabs, wallpaper grid and an always-visible Appearance column. It shares the same panel and configuration as the Settings → Wallpaper tab, so edits in either place show up immediately in the other; the page scrolls as a normal main panel, the Appearance column sticks while scrolling a long grid (like the playback queue), and the page has no collapse / expand controls (the divider still drags to resize); narrow layouts stack the two columns without sticking. The Settings tab keeps its original collapse / expand behavior.
 - **Four adjustments**: light fog / dark overlay (auto-switching with the DSH theme), background blur (0–20px), background brightness (50–150%), safe zoom (0–10% to crop edge letterboxing).
-- **Unified theme palettes (azure × rose, violet × teal or amber × rose)** across theme colors, translucent surfaces, buttons, text, links, gradient sliders, the sidebar logo, gradient scrollbars and user bubbles — shared by `dsh web` and the desktop app, including the title bar. Switch back to the original monochrome look under Settings → **General → Appearance → Theme palette** ("Classic"); the choice persists.
+- **Unified theme palettes (three gradient presets + a full-spectrum custom palette)**: azure × rose, violet × teal and amber × rose keep their original gradient feedback — the sidebar logo, active source/icon buttons, checked toggles, filled numeric range sliders and scrollbars use each preset's color ramps. Classic still collapses those ramps into DSH's native monochrome. The custom slider additionally runs through red, orange, yellow, green, cyan, blue, purple, magenta and rose; the spectrum varies lightness and chroma as well as hue (bright yellow, light cyan, deep indigo, vivid magenta, etc.), its two ends are intentionally different, and every position generates a complementary accent about 150° away. It runs 0–100 in 0.1 steps (1001 positions), with matching track, thumb, swatch and HEX preview. While dragging in the custom palette, colors update theme accents, translucent surfaces, buttons, text, file indexes, links, user bubbles and dialog surfaces in real time. In that custom mode, the file-index and link labels, their file icons and their hover/focus underlines all follow the chosen primary color, as do the logo, active buttons, checked toggles, numeric slider fills and scrollbars; the complementary accent remains on helper surfaces such as bubbles and sidebar highlights. Only the full-spectrum chooser track and the four preset swatches use gradients as color-choice hints. Light and dark modes calibrate tone and contrast separately. The position is saved automatically and restored next time. Available under Settings → **General → Appearance → Theme palette**; changes are shared by `dsh web` and the desktop app, including the title bar.
 - **Native background switch** in Settings → Wallpaper → Appearance: clears the fog / overlay and the translucent page surfaces in one click, while the composer and dialogs keep their readable surfaces. The same group has an opt-in **header quick toggle** that puts the switch back in the conversation header (off by default).
 - **Sync desktop wallpaper**: read-only follow of the current desktop wallpaper (30 s polling, immediate on tab focus), rendered by type, with automatic multi-monitor resolution and a monitor picker. It never changes your desktop wallpaper and never samples the screen.
 - **Check for updates**: a button at the bottom of Settings → Wallpaper queries npm for the `latest` version (10-minute cache, falls back to a mirror when the official registry times out). It only compares version numbers — no download, install, or profile change — and links to the release notes when a newer version exists.
 - **Star the repo**: an "如果觉得插件有用，欢迎给仓库点个 Star" button at the bottom of the Appearance card opens the [GitHub repository](https://github.com/nishuoyang/dsh-wallpaper-bg) in a new tab; the shared card shows it in both the wallpaper page and Settings.
+- **Share an idea**: the "因为开发者没有idea了，所以大家对插件有什么建议或者想法都可以提" button at the bottom of the Appearance card opens a [new GitHub issue](https://github.com/nishuoyang/dsh-wallpaper-bg/issues/new?template=feature_request.yml) with the feature-request template preselected; the shared card shows it in both the wallpaper page and Settings. The desktop app hands the link to the system's default browser, while `dsh web` opens a new tab.
 - **Black-flash-free switching** with next-item warm-up: wallpaper changes cross-fade two stacked layers over ~0.42 s, and the next queue item is preloaded while the current one plays.
 - **Zero local rendering, zero cache files**: no `scene.pkg` parsing, no frame files, no MP4s, no screen sampling, no `~/.dsh-wallpaper-bg` folder.
 
@@ -79,7 +80,7 @@ It serves a read-only WE API on `127.0.0.1:8088` and follows the DSH lifecycle; 
 
 ```bash
 dsh plugin --profile web add dsh-wallpaper-bg@latest    # move to the newest release
-dsh plugin --profile web add dsh-wallpaper-bg@0.7.0     # or pin an exact version
+dsh plugin --profile web add dsh-wallpaper-bg@0.8.0     # or pin an exact version
 ```
 
 > pnpm 11 installs a release only after it is a day old (24 h `minimumReleaseAge`), so a just-published version resolves to the previous one for roughly a day. Name the exact version to take it immediately.
